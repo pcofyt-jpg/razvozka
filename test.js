@@ -1,0 +1,10 @@
+const a=require('assert'),c=require('./calc.js');
+const S={deliveries:[{id:'d',shop:'s',items:[{pid:'p',qty:10,price:4500}]}],returns:[],payments:[]};
+a.equal(c.debt(S),0);a.equal(c.total(c.lines(S)).wait,10);
+S.returns.push({did:'d',pid:'p',qty:3},{did:'d',pid:'p',qty:2});
+a.equal(c.checkQty(S,'d','p',5),'');a.ok(c.checkQty(S,'d','p',6));a.ok(c.checkQty(S,'d','p',1.5));
+S.deliveries[0].closedAt='x';a.ok(c.checkQty(S,'d','p',1));
+let t=c.total(c.lines(S));a.deepEqual([t.sold,t.sum,t.pct],[5,22500,50]);
+S.payments.push({shop:'s',sum:2500});a.equal(c.debt(S,'s'),20000);
+S.returns[0].del=true;a.equal(c.total(c.lines(S)).sold,8);
+console.log('Расчёты: все проверки пройдены');
